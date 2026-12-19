@@ -4,9 +4,11 @@ import net.fabricmc.api.ModInitializer;
 
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.FloatArgument;
 import net.minecraft.commands.arguments.coordinates.Coordinates;
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
 import net.minecraft.network.chat.Component;
@@ -15,7 +17,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
 import org.slf4j.Logger;
@@ -29,26 +30,25 @@ public class LaunchCommandCmd implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
-
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
 			dispatcher.register(Commands.literal("launch")
-					.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+					.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 					.then(
 							Commands.argument("targets", EntityArgument.entities())
 									.then(
 											Commands.literal("addMotion")
 													.then(
-															Commands.argument("motionX", DoubleArgumentType.doubleArg())
+															Commands.argument("motionX", FloatArgument.floatArg())
 																	.then(
-																			Commands.argument("motionY", DoubleArgumentType.doubleArg())
+																			Commands.argument("motionY", FloatArgument.floatArg())
 																					.then(
-																							Commands.argument("motionZ", DoubleArgumentType.doubleArg())
+																							Commands.argument("motionZ", FloatArgument.floatArg())
 																									.executes(context -> launchAddMotion(
 																											context.getSource(),
 																											EntityArgument.getEntities(context, "targets"),
-																											DoubleArgumentType.getDouble(context, "motionX"),
-																											DoubleArgumentType.getDouble(context, "motionY"),
-																											DoubleArgumentType.getDouble(context, "motionZ"))
+																											FloatArgument.getFloat(context, "motionX"),
+																											FloatArgument.getFloat(context, "motionY"),
+																											FloatArgument.getFloat(context, "motionZ"))
 																									)
 																					)
 																	)
@@ -57,17 +57,17 @@ public class LaunchCommandCmd implements ModInitializer {
 									.then(
 											Commands.literal("setMotion")
 													.then(
-															Commands.argument("motionX", DoubleArgumentType.doubleArg())
+															Commands.argument("motionX",FloatArgument.floatArg())
 																	.then(
-																			Commands.argument("motionY", DoubleArgumentType.doubleArg())
+																			Commands.argument("motionY",FloatArgument.floatArg())
 																					.then(
-																							Commands.argument("motionZ", DoubleArgumentType.doubleArg())
+																							Commands.argument("motionZ",FloatArgument.floatArg())
 																									.executes(context -> launchSetMotion(
 																											context.getSource(),
 																											EntityArgument.getEntities(context, "targets"),
-																											DoubleArgumentType.getDouble(context, "motionX"),
-																											DoubleArgumentType.getDouble(context, "motionY"),
-																											DoubleArgumentType.getDouble(context, "motionZ"))
+																											FloatArgument.getFloat(context, "motionX"),
+																											FloatArgument.getFloat(context, "motionY"),
+																											FloatArgument.getFloat(context, "motionZ"))
 																									)
 																					)
 																	)
@@ -76,44 +76,44 @@ public class LaunchCommandCmd implements ModInitializer {
 									.then(
 											Commands.literal("setMotionX")
 													.then(
-															Commands.argument("motionX", DoubleArgumentType.doubleArg())
+															Commands.argument("motionX",FloatArgument.floatArg())
 																	.executes(context -> launchSetMotionX(
 																			context.getSource(),
 																			EntityArgument.getEntities(context, "targets"),
-																			DoubleArgumentType.getDouble(context, "motionX")
+																			FloatArgument.getFloat(context, "motionX")
 																	))
 													)
 									)
 									.then(
 											Commands.literal("setMotionY")
 													.then(
-															Commands.argument("motionY", DoubleArgumentType.doubleArg())
+															Commands.argument("motionY",FloatArgument.floatArg())
 																	.executes(context -> launchSetMotionY(
 																			context.getSource(),
 																			EntityArgument.getEntities(context, "targets"),
-																			DoubleArgumentType.getDouble(context, "motionY")
+																			FloatArgument.getFloat(context, "motionY")
 																	))
 													)
 									)
 									.then(
 											Commands.literal("setMotionZ")
 													.then(
-															Commands.argument("motionZ", DoubleArgumentType.doubleArg())
+															Commands.argument("motionZ",FloatArgument.floatArg())
 																	.executes(context -> launchSetMotionZ(
 																			context.getSource(),
 																			EntityArgument.getEntities(context, "targets"),
-																			DoubleArgumentType.getDouble(context, "motionZ")
+																			FloatArgument.getFloat(context, "motionZ")
 																	))
 													)
 									)
 									.then(
 											Commands.literal("looking")
 													.then(
-															Commands.argument("force", DoubleArgumentType.doubleArg())
+															Commands.argument("force",FloatArgument.floatArg())
 																	.executes(context -> launchLooking(
 																			context.getSource(),
 																			EntityArgument.getEntities(context, "targets"),
-																			DoubleArgumentType.getDouble(context, "force")
+																			FloatArgument.getFloat(context, "force")
 																	))
 													)
 									)
@@ -122,12 +122,12 @@ public class LaunchCommandCmd implements ModInitializer {
 													.then(
 															Commands.argument("location", Vec3Argument.vec3())
 																	.then(
-																			Commands.argument("force", DoubleArgumentType.doubleArg())
+																			Commands.argument("force",FloatArgument.floatArg())
 																					.executes(context -> launchTowardBlock(
 																							context.getSource(),
 																							EntityArgument.getEntities(context, "targets"),
 																							Vec3Argument.getCoordinates(context, "location"),
-																							DoubleArgumentType.getDouble(context, "force"))
+																							FloatArgument.getFloat(context, "force"))
 																					)
 
 																	)
@@ -135,12 +135,12 @@ public class LaunchCommandCmd implements ModInitializer {
 													.then(
 															Commands.argument("entity", EntityArgument.entity())
 																	.then(
-																			Commands.argument("force", DoubleArgumentType.doubleArg())
+																			Commands.argument("force",FloatArgument.floatArg())
 																					.executes(context -> launchTowardEntity(
 																							context.getSource(),
 																							EntityArgument.getEntities(context, "targets"),
 																							EntityArgument.getEntity(context, "entity"),
-																							DoubleArgumentType.getDouble(context, "force"))
+																							FloatArgument.getFloat(context, "force"))
 																					)
 
 																	)
@@ -186,7 +186,7 @@ public class LaunchCommandCmd implements ModInitializer {
 	}
 
 	/* Behavior of the commands */
-	private static int launchAddMotion(CommandSourceStack source, Collection<? extends Entity> entitiesToLaunch, double motX, double motY, double motZ) {
+	private static int launchAddMotion(CommandSourceStack source, Collection<? extends Entity> entitiesToLaunch, float motX, float motY, float motZ) {
 		for (Entity entity : entitiesToLaunch) {
 			Vec3 motion = new Vec3(motX, motY, motZ);
 			entity.addDeltaMovement(motion);
@@ -198,7 +198,7 @@ public class LaunchCommandCmd implements ModInitializer {
 
 		return entitiesToLaunch.size();
 	}
-	private static int launchSetMotion(CommandSourceStack source, Collection<? extends Entity> entitiesToLaunch, double motX, double motY, double motZ) {
+	private static int launchSetMotion(CommandSourceStack source, Collection<? extends Entity> entitiesToLaunch, float motX, float motY, float motZ) {
 		for (Entity entity : entitiesToLaunch) {
 			entity.setDeltaMovement(motX, motY, motZ);
 
@@ -210,7 +210,7 @@ public class LaunchCommandCmd implements ModInitializer {
 		return entitiesToLaunch.size();
 	}
 
-	private static int launchLooking(CommandSourceStack source, Collection<? extends Entity> entitiesToLaunch, double force) {
+	private static int launchLooking(CommandSourceStack source, Collection<? extends Entity> entitiesToLaunch, float force) {
 		//angle is in degree, we need to convert it to radian
 		float sourcePitch = degreeToRadian_pitch(source.getRotation().x);
 		float sourceYaw = degreeToRadian_yaw(source.getRotation().y);
@@ -230,7 +230,7 @@ public class LaunchCommandCmd implements ModInitializer {
 		return entitiesToLaunch.size();
 	}
 
-	private static int launchTowardBlock(CommandSourceStack source, Collection<? extends Entity> entitiesToLaunch, Coordinates coordinates, double force) {
+	private static int launchTowardBlock(CommandSourceStack source, Collection<? extends Entity> entitiesToLaunch, Coordinates coordinates, float force) {
 		Vec3 coord = coordinates.getPosition(source);
 
 		for (Entity entity : entitiesToLaunch) {
@@ -264,7 +264,7 @@ public class LaunchCommandCmd implements ModInitializer {
 		return entitiesToLaunch.size();
 	}
 
-	private static int launchTowardEntity(CommandSourceStack source, Collection<? extends Entity> entitiesToLaunch, Entity toEntity, double force) {
+	private static int launchTowardEntity(CommandSourceStack source, Collection<? extends Entity> entitiesToLaunch, Entity toEntity, float force) {
 		Vec3 coord = toEntity.position();
 
 		for (Entity entity : entitiesToLaunch) {
@@ -298,7 +298,7 @@ public class LaunchCommandCmd implements ModInitializer {
 		return entitiesToLaunch.size();
 	}
 
-	private static int launchSetMotionX(CommandSourceStack source, Collection<? extends Entity> entitiesToLaunch, double motX) {
+	private static int launchSetMotionX(CommandSourceStack source, Collection<? extends Entity> entitiesToLaunch, float motX) {
 		for (Entity entity : entitiesToLaunch) {
 			entity.setDeltaMovement(motX, entity.getDeltaMovement().y(), entity.getDeltaMovement().z());
 
@@ -310,7 +310,7 @@ public class LaunchCommandCmd implements ModInitializer {
 		return entitiesToLaunch.size();
 	}
 
-	private static int launchSetMotionY(CommandSourceStack source, Collection<? extends Entity> entitiesToLaunch, double motY) {
+	private static int launchSetMotionY(CommandSourceStack source, Collection<? extends Entity> entitiesToLaunch, float motY) {
 		for (Entity entity : entitiesToLaunch) {
 			entity.setDeltaMovement(entity.getDeltaMovement().x(), motY, entity.getDeltaMovement().z());
 
@@ -322,7 +322,7 @@ public class LaunchCommandCmd implements ModInitializer {
 		return entitiesToLaunch.size();
 	}
 
-	private static int launchSetMotionZ(CommandSourceStack source, Collection<? extends Entity> entitiesToLaunch, double motZ) {
+	private static int launchSetMotionZ(CommandSourceStack source, Collection<? extends Entity> entitiesToLaunch, float motZ) {
 		for (Entity entity : entitiesToLaunch) {
 			entity.setDeltaMovement(entity.getDeltaMovement().x(), entity.getDeltaMovement().y(), motZ);
 
